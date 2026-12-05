@@ -541,7 +541,7 @@ if (!window.jarvisFirstAidInstalled) {
       );
     }
 
-    // ATRAGANTAMIENTO
+    ATRAGANTAMIENTO
     if (/atragant|ahogando|obstruccion|no puede respirar|se esta asfixiando|se atoro/.test(q)) {
       return emergency(
         'ALERTA POR OBSTRUCCIÓN DE LA VÍA RESPIRATORIA. ' +
@@ -568,8 +568,126 @@ if (!window.jarvisFirstAidInstalled) {
         'Si no sabes, continúa solamente con compresiones. ' +
         'Utiliza un desfibrilador externo automático si está disponible y sigue sus instrucciones. ' +
         'No detengas las maniobras hasta que llegue ayuda, la persona reaccione o sea imposible continuar.'
-      );
-    }
+      
+    } 
+        // ==========================================
+        // HARVEY - AMPLIACION DE PRIMEROS AUXILIOS
+        // ==========================================
+
+        // CONVULSIONES
+        if (/convulsion|epilepsia|ataque epileptico/.test(q)) {
+            return emergency(
+                'EMERGENCIA POR CONVULSIONES. ' +
+                'Retira objetos peligrosos alrededor de la persona. ' +
+                'Protege su cabeza con algo blando. ' +
+                'No la sujetes ni intentes detener sus movimientos. ' +
+                'No introduzcas nada en su boca. ' +
+                'Cuando termine, comprueba si respira normalmente. ' +
+                'Llama al 123 si es la primera convulsion, dura mas de cinco minutos, se repite, hay lesiones o tiene dificultad para respirar.'
+            );
+        }
+
+        // QUEMADURAS
+        if (/quemadura|se quemo|agua hirviendo|fuego en la piel/.test(q)) {
+            return emergency(
+                'PROTOCOLO DE QUEMADURAS. ' +
+                'Aleja a la persona de la fuente de calor sin ponerte en peligro. ' +
+                'Enfria la zona con agua corriente fresca durante veinte minutos. ' +
+                'No utilices hielo, pasta dental, mantequilla ni aceites. ' +
+                'No retires ropa pegada a la piel. ' +
+                'Retira anillos o accesorios que no esten adheridos. ' +
+                'Cubre suavemente con un material limpio no adherente. ' +
+                'Las quemaduras profundas, extensas, electricas o quimicas necesitan atencion urgente. Llama al 123.'
+            );
+        }
+
+        // INTOXICACIONES
+        if (/intoxicacion|veneno|venenado|ingirio quimicos|trago detergente|inhalo sustancias toxicas/.test(q)) {
+            return emergency(
+                'ALERTA POR INTOXICACION. ' +
+                'Llama al 123 inmediatamente. ' +
+                'Aleja a la persona de la sustancia solamente si puedes hacerlo sin exponerte. ' +
+                'No provoques el vomito. ' +
+                'No administres leche, comida, medicamentos ni remedios caseros. ' +
+                'No intentes neutralizar la sustancia. ' +
+                'Conserva el envase o nombre del producto para informar al personal medico. ' +
+                'Si esta inconsciente, vigila su respiracion y sigue las instrucciones del operador.'
+            );
+        }
+
+        // FRACTURAS Y TRAUMATISMOS
+        if (/fractura|hueso roto|brazo roto|pierna rota|hueso quebrado|luxacion/.test(q)) {
+            return emergency(
+                'POSIBLE FRACTURA O LUXACION. ' +
+                'Evita movimientos innecesarios. ' +
+                'No intentes acomodar el hueso ni enderezar la extremidad. ' +
+                'Inmoviliza la zona en la posicion encontrada si puedes hacerlo sin provocar dolor adicional. ' +
+                'Si existe sangrado, controlalo sin presionar directamente sobre un hueso expuesto. ' +
+                'Si hay deformidad importante, perdida de sensibilidad o una herida abierta, solicita atencion urgente. ' +
+                'Llama al 123 ante lesiones graves.'
+            );
+        }
+
+        // AHOGAMIENTO POR INMERSION
+        if (/ahogamiento|se hundio|sacado del agua|sumersion|casi se ahoga/.test(q)) {
+            return emergency(
+                'EMERGENCIA POR AHOGAMIENTO. ' +
+                'No entres al agua si eso pone en peligro tu vida. ' +
+                'Pide ayuda y llama al 123. ' +
+                'Saca a la persona del agua solamente si puedes hacerlo con seguridad. ' +
+                'Comprueba si responde y si respira normalmente. ' +
+                'Si no respira normalmente, inicia RCP y solicita un desfibrilador. ' +
+                'Si estas entrenado, incluye ventilaciones de rescate. ' +
+                'No intentes sacar agua de los pulmones ni presiones el abdomen para expulsarla. ' +
+                'Toda persona que haya sufrido un ahogamiento necesita valoracion medica.'
+            );
+        }
+
+        // REACCION ALERGICA GRAVE - ANAFILAXIA
+        if (/anafilaxia|alergia grave|lengua hinchada|garganta hinchada|reaccion alergica grave|dificultad para respirar por alergia/.test(q)) {
+            return emergency(
+                'POSIBLE ANAFILAXIA. ' +
+                'Es una emergencia potencialmente mortal. Llama al 123 inmediatamente. ' +
+                'Si la persona tiene un autoinyector de adrenalina prescrito, ayudala a utilizarlo siguiendo sus instrucciones. ' +
+                'No esperes a que desaparezcan los sintomas. ' +
+                'Acostala y evita que se ponga de pie o camine. ' +
+                'Si tiene mucha dificultad para respirar, permite una posicion que facilite su respiracion. ' +
+                'Si pierde el conocimiento y no respira normalmente, inicia RCP. ' +
+                'Necesita atencion medica urgente incluso si mejora.'
+            );
+        }
+
+        // ESTADO DE SHOCK
+        if (/estado de shock|shock|choque hipovolemico|piel fria y palida|sudor frio y debilidad/.test(q)) {
+            return emergency(
+                'ALERTA: POSIBLE ESTADO DE SHOCK. ' +
+                'Llama al 123 inmediatamente. ' +
+                'Comprueba si existe una hemorragia y controlala. ' +
+                'Mantén a la persona acostada si puede respirar comodamente y no hay lesiones que lo impidan. ' +
+                'Abriga a la persona. ' +
+                'No le des agua, comida ni medicamentos. ' +
+                'No eleves sus piernas si tiene lesiones, dolor o dificultad respiratoria. ' +
+                'Vigila continuamente su respiracion y nivel de conciencia.'
+            );
+        }
+
+        // EVALUACION INICIAL DE UNA VICTIMA
+        if (/evaluar victima|evaluacion inicial|que hago primero|como ayudo a un herido|persona herida|revisar a la victima/.test(q)) {
+            return emergency(
+                'EVALUACION INICIAL DE LA VICTIMA. ' +
+                'PASO UNO: comprueba que el lugar sea seguro. ' +
+                'PASO DOS: comprueba si la persona responde. ' +
+                'PASO TRES: comprueba si respira normalmente durante un maximo de diez segundos. ' +
+                'PASO CUATRO: identifica hemorragias graves y controlalas. ' +
+                'PASO CINCO: llama al 123 e informa la ubicacion exacta. ' +
+                'PASO SEIS: si no respira normalmente, inicia RCP siguiendo las instrucciones del operador. ' +
+                'PASO SIETE: si respira, vigila continuamente su estado y evita movimientos innecesarios. ' +
+                'Nunca te pongas en peligro para ayudar.'
+            );
+        }
+
+        // FIN DE LA AMPLIACION MEDICA
+    
 
     // PÉRDIDA DEL CONOCIMIENTO
     if (/desmay|inconsciente|perdio el conocimiento|no responde/.test(q)) {
