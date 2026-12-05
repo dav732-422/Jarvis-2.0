@@ -510,8 +510,9 @@ if (!window.jarvisFirstAidInstalled) {
 
     const emergency = (message) => {
       say(message);
-      return true;
     };
+      
+  
 
     // HERIDAS POR DISPARO O ARMA BLANCA
     if (/disparo|bala|arma de fuego|apuñalad|arma blanca|cuchill|herida penetrante/.test(q)) {
@@ -541,7 +542,7 @@ if (!window.jarvisFirstAidInstalled) {
       );
     }
 
-    ATRAGANTAMIENTO
+    // ATRAGANTAMIENTO
     if (/atragant|ahogando|obstruccion|no puede respirar|se esta asfixiando|se atoro/.test(q)) {
       return emergency(
         'ALERTA POR OBSTRUCCIÓN DE LA VÍA RESPIRATORIA. ' +
