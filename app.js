@@ -489,5 +489,119 @@ renderReminders();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .catch(error => console.log('SW:',error));
-      }
+      } 
+// ==========================================
+// JARVIS 2.0 - MÓDULO DE PRIMEROS AUXILIOS
+// ==========================================
+
+if (!window.jarvisFirstAidInstalled) {
+  window.jarvisFirstAidInstalled = true;
+
+  const jarvisOriginalHandle = handle;
+
+  function jarvisNormalize(text) {
+    return text.toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function jarvisFirstAid(raw) {
+    const q = jarvisNormalize(raw);
+
+    const emergency = (message) => {
+      say(message);
+      return true;
+    };
+
+    // HERIDAS POR DISPARO O ARMA BLANCA
+    if (/disparo|bala|arma de fuego|apuñalad|arma blanca|cuchill|herida penetrante/.test(q)) {
+      return emergency(
+        'ALERTA. Puede tratarse de una emergencia mortal. ' +
+        'Llama al 123 inmediatamente y activa el altavoz. ' +
+        'No retires objetos clavados ni explores la herida. ' +
+        'Si hay sangrado externo, presiona firmemente con una tela limpia o gasa. ' +
+        'Si hay un objeto incrustado, presiona alrededor sin moverlo. ' +
+        'No presiones sobre el objeto ni introduzcas material en heridas del pecho o abdomen. ' +
+        'Si hay una herida en el pecho, no la selles herméticamente. ' +
+        'Mantén a la persona quieta, abrigada y vigilada. ' +
+        'No le des comida, bebida ni medicamentos. ' +
+        'Sigue las instrucciones del operador del 123.'
+      );
+    }
+
+    // HEMORRAGIA
+    if (/hemorragia|sangra mucho|sangrado abundante|pierde mucha sangre|no para de sangrar/.test(q)) {
+      return emergency(
+        'EMERGENCIA POR HEMORRAGIA. Llama al 123. ' +
+        'Coloca una gasa o tela limpia sobre la herida y ejerce presión firme y continua. ' +
+        'No levantes la tela para comprobar si dejó de sangrar. ' +
+        'Si se empapa, coloca más material encima sin retirar el anterior. ' +
+        'Para una hemorragia mortal en un brazo o pierna, utiliza un torniquete comercial si sabes usarlo. ' +
+        'No lo aflojes. Mantén a la persona acostada, abrigada y vigilada.'
+      );
+    }
+
+    // ATRAGANTAMIENTO
+    if (/atragant|ahogando|obstruccion|no puede respirar|se esta asfixiando|se atoro/.test(q)) {
+      return emergency(
+        'ALERTA POR OBSTRUCCIÓN DE LA VÍA RESPIRATORIA. ' +
+        'Si la persona puede toser con fuerza, anímala a seguir tosiendo. ' +
+        'Si no puede hablar, respirar o toser eficazmente, pide a alguien que llame al 123. ' +
+        'En adultos y niños mayores de un año, alterna cinco golpes firmes entre los omóplatos con cinco compresiones abdominales. ' +
+        'Repite hasta que expulse el objeto o pierda el conocimiento. ' +
+        'Si está embarazada o no puedes rodear su abdomen, realiza compresiones en el pecho. ' +
+        'En bebés menores de un año no hagas compresiones abdominales: se utilizan cinco golpes en la espalda y cinco compresiones torácicas. ' +
+        'Si pierde el conocimiento, colócala en el suelo, llama al 123 e inicia RCP. ' +
+        'Retira un objeto de la boca solamente si puedes verlo claramente. Nunca introduzcas los dedos a ciegas.'
+      );
+    }
+
+    // RCP
+    if (/\brcp\b|reanimacion|paro cardiaco|no respira|sin pulso|resucitar/.test(q)) {
+      return emergency(
+        'POSIBLE PARO CARDÍACO. Llama al 123 y activa el altavoz. ' +
+        'Si la persona no responde y no respira normalmente o solamente jadea, inicia compresiones torácicas. ' +
+        'Coloca las manos en el centro del pecho. ' +
+        'Presiona fuerte y rápido, entre cien y ciento veinte veces por minuto, con una profundidad aproximada de cinco a seis centímetros en adultos. ' +
+        'Permite que el pecho vuelva a subir después de cada compresión. ' +
+        'Si sabes hacer ventilaciones, realiza ciclos de treinta compresiones y dos ventilaciones. ' +
+        'Si no sabes, continúa solamente con compresiones. ' +
+        'Utiliza un desfibrilador externo automático si está disponible y sigue sus instrucciones. ' +
+        'No detengas las maniobras hasta que llegue ayuda, la persona reaccione o sea imposible continuar.'
+      );
+    }
+
+    // PÉRDIDA DEL CONOCIMIENTO
+    if (/desmay|inconsciente|perdio el conocimiento|no responde/.test(q)) {
+      return emergency(
+        'Una persona inconsciente necesita valoración urgente. ' +
+        'Llama al 123. Comprueba si respira normalmente. ' +
+        'Si no respira normalmente, inicia RCP siguiendo las instrucciones del operador. ' +
+        'Si respira normalmente, vigila su respiración continuamente. ' +
+        'Si sospechas una lesión de columna o traumatismo, no la muevas salvo peligro inmediato. ' +
+        'No le des agua, comida ni medicamentos.'
+      );
+    }
+
+    // COMANDO GENERAL DE PRIMEROS AUXILIOS
+    if (/primeros auxilios|ayuda medica|emergencia medica/.test(q)) {
+      return emergency(
+        'Estoy en modo de primeros auxilios. ' +
+        'Si alguien está en peligro de muerte, llama al 123 ahora. ' +
+        'Dime qué ocurre: ¿hay una herida, sangrado, atragantamiento, pérdida del conocimiento o paro cardíaco?'
+      );
+    }
+
+    return false;
+  }
+
+  // Conectar los nuevos comandos con el reconocimiento de voz
+  handle = function(raw) {
+    if (jarvisFirstAid(raw)) return;
+    jarvisOriginalHandle(raw);
+  };
+
+  console.log('JARVIS: módulo de primeros auxilios activado.');
+        }
+
     
