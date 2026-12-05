@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<meta name="description" content="JARVIS, tu asistente personal cotidiano.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>JARVIS · Asistente personal</title>
+<style>
+:root{color-scheme:dark;--bg:#06101f;--panel:#0c1d32;--line:#173653;--cyan:#43d9ff;--muted:#9db5c9;--white:#edf8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#102c49 0,#06101f 55%);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{letter-spacing:.22em;color:var(--cyan);font-weight:800;font-size:14px}.status{font-size:12px;color:#7ee8b5;border:1px solid #23634e;padding:6px 10px;border-radius:30px}
+h1{font-size:clamp(30px,8vw,48px);margin:28px 0 4px;letter-spacing:.08em} .sub{color:var(--muted);margin:0 0 22px}
+.panel{background:linear-gradient(145deg,#102944,#09182a);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0005}
+.clock{font-size:32px;font-weight:700;letter-spacing:.04em}.date{color:var(--muted);font-size:14px}
+.micwrap{text-align:center;padding:18px 0 8px}.mic{width:104px;height:104px;border-radius:50%;border:1px solid #55dfff;background:radial-gradient(circle,#1c5676,#0b263e);color:white;font-size:38px;box-shadow:0 0 35px #26caff45;cursor:pointer}.mic.listening{animation:pulse 1s infinite;border-color:#8effcf;box-shadow:0 0 35px #5cffba88}@keyframes pulse{50%{transform:scale(1.06)}}
+.hint{color:var(--muted);font-size:13px;margin-top:12px}.response{min-height:54px;line-height:1.5;color:#e4f7ff}.row{display:flex;gap:9px}.row input{flex:1;min-width:0}.field,button{font:inherit;border-radius:12px;border:1px solid var(--line);padding:12px;background:#07182a;color:var(--white)}button{cursor:pointer}button.primary{background:#0b6684;border-color:#25bde7}button:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{background:#0a1b2e;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:left;color:var(--white)}.tile b{display:block;color:var(--cyan);margin-bottom:5px}.tile small{color:var(--muted)}
+h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.items{padding-left:20px;margin:8px 0}.items li{margin:7px 0}.itemline{display:flex;gap:8px;align-items:center;margin:8px 0}.itemline span{flex:1;overflow-wrap:anywhere}.itemline button{padding:6px 9px;font-size:12px}.footer{text-align:center;color:#7894ab;font-size:12px;margin-top:22px}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.panel{padding:15px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">J.A.R.V.I.S. / PERSONAL AI</div><div class="status">● SISTEMA ACTIVO</div></div>
+<h1>JARVIS</h1><p class="sub">Tu asistente personal para el día a día.</p>
+<section class="panel"><div class="clock" id="clock">--:--:--</div><div class="date" id="date"></div></section>
+<section class="panel">
+<div class="micwrap"><button class="mic" id="mic" aria-label="Hablar con Jarvis">🎙️</button><div class="hint" id="micHint">Pulsa el micrófono y habla · También puedes escribir abajo</div></div>
+<div class="row"><input class="field" id="command" placeholder="Ej. ¿Qué hora es? / Recuérdame estudiar"><button class="primary" id="send">Enviar</button></div>
+<div class="response" id="response" aria-live="polite">Buenos días. Soy JARVIS. ¿En qué puedo ayudarte?</div>
+</section>
+<section class="panel"><h2>Accesos rápidos</h2><div class="grid">
+<button class="tile" data-cmd="¿Qué hora es?"><b>◷ Hora y fecha</b><small>Consulta el momento actual</small></button>
+<button class="tile" data-cmd="Ayúdame a organizar mi día"><b>▦ Mi día</b><small>Organiza tus prioridades</small></button>
+<button class="tile" data-cmd="Abrir calculadora"><b>＋ Calculadora</b><small>Herramienta del teléfono</small></button>
+<button class="tile" data-cmd="Abrir YouTube"><b>▶ YouTube</b><small>Abre contenido</small></button>
+<button class="tile" data-cmd="Abrir Google Maps"><b>⌖ Mapas</b><small>Navegación</small></button>
+<button class="tile" data-cmd="Cuéntame un consejo"><b>✧ Consejo</b><small>Una idea para hoy</small></button>
+</div></section>
+<section class="panel"><h2>Recordatorios</h2><p class="muted">Guarda pendientes en este dispositivo. No envía notificaciones si el navegador está cerrado.</p>
+<div class="row"><input class="field" id="reminder" placeholder="Añadir un pendiente"><button class="primary" id="addReminder">Añadir</button></div><div id="reminders"></div></section>
+<section class="panel"><h2>Notas rápidas</h2><textarea class="field" id="notes" rows="4" style="width:100%;resize:vertical" placeholder="Escribe una idea, una lista o algo que no quieras olvidar..."></textarea><div class="muted" id="saved">Se guarda automáticamente en este dispositivo.</div></section>
+<div class="footer">JARVIS PWA · Versión inicial · Tus notas y pendientes permanecen en este dispositivo.</div>
+</main><script src="app.js"></script></body></html>

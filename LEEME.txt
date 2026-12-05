@@ -1,0 +1,25 @@
+JARVIS PWA — versión inicial
+
+Qué incluye:
+- Interfaz adaptable a teléfonos.
+- Hora y fecha.
+- Entrada por voz cuando el navegador Android soporta Web Speech API.
+- Respuestas habladas.
+- Recordatorios y notas guardados localmente.
+- Accesos rápidos a Google, YouTube y Maps.
+- Estructura PWA y funcionamiento offline después de la primera carga.
+
+Limitaciones importantes:
+- Esta versión NO es todavía una IA conversacional conectada a internet.
+- Los recordatorios son una lista local; no generan notificaciones si el navegador está cerrado.
+- La activación por voz requiere tocar el micrófono; "Hey Jarvis" permanente no está implementado.
+- Para instalar como PWA, los archivos deben estar publicados en una dirección HTTPS.
+- No requiere instalar APK. Para Google Play más adelante habrá que preparar y publicar una versión Android compatible, cumplir las políticas de Play y completar el proceso de desarrollador.
+
+Publicación gratuita de prueba:
+1. Sube el contenido de esta carpeta a un servicio de alojamiento estático que ofrezca HTTPS.
+2. Abre la dirección HTTPS desde Chrome en Android.
+3. Menú ⋮ > Instalar aplicación o Añadir a pantalla principal.
+4. Acepta. JARVIS aparecerá como aplicación en el teléfono.
+
+No compartas claves privadas ni contraseñas en el código.
