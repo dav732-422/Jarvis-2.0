@@ -4,40 +4,63 @@ const $ = id => document.getElementById(id);
 let wakeActive = false;
 let waitingForCommand = false;
 let recognition = null;
-let restarting = false;
 let speaking = false;
+let restarting = false;
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+function setStatus(message) {
+  $('micHint').textContent = message;
+  $('systemStatus').textContent = wakeActive
+    ? '● JARVIS ESCUCHANDO'
+    : '● EN ESPERA';
+}
 
 function say(text) {
   $('response').textContent = text;
 
-  if ('speechSynthesis' in window) {
-    speechSynthesis.cancel();
-    speaking = true;
+  if (!('speechSynthesis' in window)) return;
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'es-CO';
-    utterance.rate = 1;
-    utterance.pitch = 0.95;
+  speechSynthesis.cancel();
+  speaking = true;
 
-    utterance.onend = () => speaking = false;
-    utterance.onerror = () => speaking = false;
-
-    speechSynthesis.speak(utterance);
+  if (recognition && wakeActive) {
+    try { recognition.stop(); } catch(e) {}
   }
+
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = 'es-CO';
+  voice.rate = 1;
+  voice.pitch = 0.95;
+
+  voice.onend = () => {
+    speaking = false;
+    if (wakeActive) startListening();
+  };
+
+  voice.onerror = () => {
+    speaking = false;
+    if (wakeActive) startListening();
+  };
+
+  speechSynthesis.speak(voice);
 }
 
 // RELOJ
 function updateClock() {
   const d = new Date();
+
   $('clock').textContent =
     d.toLocaleTimeString('es-CO');
 
   $('date').textContent =
     d.toLocaleDateString('es-CO', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
+      weekday:'long',
+      year:'numeric',
+      month:'long',
+      day:'numeric'
     });
 }
 
@@ -50,7 +73,7 @@ function getItems() {
     return JSON.parse(
       localStorage.getItem('jarvis_reminders') || '[]'
     );
-  } catch {
+  } catch(e) {
     return [];
   }
 }
@@ -73,7 +96,7 @@ function renderReminders() {
   const el = $('reminders');
   el.innerHTML = '';
 
-  getItems().forEach((item, index) => {
+  getItems().forEach((item,index) => {
     const line = document.createElement('div');
     line.className = 'itemline';
 
@@ -85,7 +108,7 @@ function renderReminders() {
 
     button.onclick = () => {
       const items = getItems();
-      items.splice(index, 1);
+      items.splice(index,1);
 
       localStorage.setItem(
         'jarvis_reminders',
@@ -95,231 +118,193 @@ function renderReminders() {
       renderReminders();
     };
 
-    line.append(span, button);
+    line.append(span,button);
     el.append(line);
   });
 
   if (!el.children.length) {
-    el.innerHTML =
-      '<p class="muted">Todavía no tienes pendientes.</p>';
+    el.textContent = 'No tienes pendientes.';
   }
 }
 
-renderReminders();
+// ABRIR APLICACIONES ANDROID
+function openApp(app, fallback) {
+  say('Abriendo ' + app + '.');
 
-// ABRIR APLICACIONES
-function openApp(name) {
-  const apps = {
-    youtube: 'https://m.youtube.com',
-    whatsapp: 'https://wa.me/',
-    instagram: 'https://www.instagram.com/',
-    facebook: 'https://www.facebook.com/',
-    tiktok: 'https://www.tiktok.com/',
-    google: 'https://www.google.com/',
-    maps: 'https://maps.google.com/',
-    chrome: 'https://www.google.com/chrome/'
+  const url =
+    'intent://' + fallback.replace(/^https?:\/\//,'') +
+    '#Intent;scheme=https;package=' +
+    getPackage(app) +
+    ';S.browser_fallback_url=' +
+    encodeURIComponent(fallback) +
+    ';end';
+
+  window.location.href = url;
+}
+
+function getPackage(app) {
+  const packages = {
+    youtube:'com.google.android.youtube',
+    whatsapp:'com.whatsapp',
+    instagram:'com.instagram.android',
+    facebook:'com.facebook.katana',
+    maps:'com.google.android.apps.maps'
   };
 
-  if (apps[name]) {
-    say('Abriendo ' + name + '.');
-    setTimeout(() => {
-      window.location.href = apps[name];
-    }, 700);
-  }
+  return packages[app] || '';
 }
 
-// PROCESADOR DE ÓRDENES
+// PROCESAR ÓRDENES
 function handle(raw) {
   const command = raw.trim();
-  const s = command.toLowerCase();
+  const text = command.toLowerCase();
 
   if (!command) return;
 
   $('command').value = '';
 
-  // HORA Y FECHA
-  if (/hora/.test(s)) {
+  if (/hora|fecha|qué día|que dia/.test(text)) {
     const d = new Date();
 
     say(
       'Son las ' +
-      d.toLocaleTimeString('es-CO', {
-        hour: '2-digit',
-        minute: '2-digit'
+      d.toLocaleTimeString('es-CO',{
+        hour:'2-digit',
+        minute:'2-digit'
+      }) +
+      '. Hoy es ' +
+      d.toLocaleDateString('es-CO',{
+        weekday:'long',
+        day:'numeric',
+        month:'long'
       })
     );
   }
 
-  else if (/fecha|qué día|que dia/.test(s)) {
-    const d = new Date();
-
-    say(
-      'Hoy es ' +
-      d.toLocaleDateString('es-CO', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      })
-    );
+  else if (/youtube/.test(text)) {
+    openApp('youtube','https://www.youtube.com');
   }
 
-  // APLICACIONES
-  else if (/whatsapp/.test(s)) {
-    openApp('whatsapp');
+  else if (/whatsapp/.test(text)) {
+    openApp('whatsapp','https://www.whatsapp.com');
   }
 
-  else if (/youtube/.test(s)) {
-    openApp('youtube');
+  else if (/instagram/.test(text)) {
+    openApp('instagram','https://www.instagram.com');
   }
 
-  else if (/instagram/.test(s)) {
-    openApp('instagram');
+  else if (/facebook/.test(text)) {
+    openApp('facebook','https://www.facebook.com');
   }
 
-  else if (/facebook/.test(s)) {
-    openApp('facebook');
+  else if (/maps|mapas|ubicación|navegar/.test(text)) {
+    openApp('maps','https://www.google.com/maps');
   }
 
-  else if (/tiktok/.test(s)) {
-    openApp('tiktok');
-  }
-
-  else if (/google maps|mapas|ubicación|navegar/.test(s)) {
-    openApp('maps');
-  }
-
-  else if (/chrome|navegador/.test(s)) {
-    openApp('chrome');
-  }
-
-  // CALCULADORA
-  else if (/calculadora/.test(s)) {
+  else if (/calculadora/.test(text)) {
     say('Intentando abrir la calculadora.');
     window.location.href =
-      'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CALCULATOR;end';
+      'intent://calculator#Intent;scheme=android-app;end';
   }
 
-  // RECORDATORIOS
-  else if (/recuérdame|recordarme|añade pendiente|agrega pendiente/.test(s)) {
+  else if (/buscar|google/.test(text)) {
+    const query = encodeURIComponent(command);
+
+    say('Buscando en Google.');
+
+    window.open(
+      'https://www.google.com/search?q=' + query,
+      '_blank'
+    );
+  }
+
+  else if (/recuérdame|recordarme|recordatorio|pendiente/.test(text)) {
     const item = command.replace(
-      /^(hey\s+)?jarvis[, ]*/i, ''
-    ).replace(
-      /^(recuérdame|recordarme|añade pendiente|agrega pendiente)\s*/i,
+      /^(hey\s+jarvis[, ]*)?(recuérdame|recordarme|añade|agrega|guarda|recordatorio)\s*/i,
       ''
     );
 
-    if (item) {
+    if (item.trim()) {
       addReminder(item);
-      say('Perfecto. He guardado tu recordatorio.');
+      say('He guardado tu recordatorio: ' + item);
     } else {
       say('Dime qué quieres que recuerde.');
     }
   }
 
-  else if (/mis recordatorios|mis pendientes/.test(s)) {
-    const items = getItems();
+  else if (/nota/.test(text)) {
+    const note = command.replace(/.*nota\s*/i,'').trim();
 
-    say(
-      items.length
-        ? 'Tienes ' + items.length + ' pendientes guardados.'
-        : 'No tienes pendientes guardados.'
-    );
+    if (note) {
+      $('notes').value +=
+        ($('notes').value ? '\n' : '') + note;
+
+      localStorage.setItem(
+        'jarvis_notes',
+        $('notes').value
+      );
+
+      say('Tu nota ha sido guardada.');
+    } else {
+      say('Dime qué nota quieres guardar.');
+    }
   }
 
-  // NOTAS
-  else if (/anota |escribe una nota/.test(s)) {
-    const note = command.replace(
-      /^(hey\s+)?jarvis[, ]*/i, ''
-    ).replace(/^(anota|escribe una nota)\s*/i, '');
-
-    const old = localStorage.getItem('jarvis_notes') || '';
-
-    $('notes').value = old
-      ? old + '\n' + note
-      : note;
-
-    localStorage.setItem('jarvis_notes', $('notes').value);
-
-    say('He guardado tu nota.');
-  }
-
-  // ORGANIZACIÓN
-  else if (/organiza|organizar mi día|planear/.test(s)) {
+  else if (/organizar|mi día|mi dia|planear/.test(text)) {
     say(
       'Vamos a organizar tu día. ' +
-      'Primero elige tres prioridades. ' +
-      'Después organiza tus horarios y reserva tiempo para descansar.'
+      'Elige tres prioridades, empieza por la más importante ' +
+      'y recuerda reservar tiempo para descansar.'
     );
   }
 
-  // CONSEJOS
-  else if (/consejo/.test(s)) {
+  else if (/consejo/.test(text)) {
     const tips = [
-      'Nunca dejes que un mal día te haga olvidar tus objetivos.',
       'La disciplina te lleva donde la motivación no alcanza.',
+      'No tienes que hacerlo todo hoy. Solo avanzar un paso.',
       'Piensa antes de actuar y trabaja por lo que quieres.',
-      'No necesitas correr, necesitas avanzar todos los días.'
+      'La constancia construye resultados.'
     ];
 
-    say(tips[Math.floor(Math.random() * tips.length)]);
+    say(tips[Math.floor(Math.random()*tips.length)]);
   }
 
-  // SALUDOS
-  else if (/hola|buenos días|buenas tardes|buenas noches/.test(s)) {
-    say('Hola. JARVIS está a tu servicio. ¿Qué necesitas?');
+  else if (/hola|buenos días|buenas tardes|buenas noches/.test(text)) {
+    say('Hola. Estoy a tus órdenes. ¿Qué necesitas?');
   }
 
-  else if (/cómo estás|como estas/.test(s)) {
-    say('Estoy funcionando correctamente y preparado para ayudarte.');
+  else if (/cómo estás|como estas/.test(text)) {
+    say('Estoy funcionando correctamente y listo para ayudarte.');
   }
 
-  else if (/qué puedes hacer|que puedes hacer/.test(s)) {
+  else if (/ayuda|qué puedes hacer|que puedes hacer/.test(text)) {
     say(
-      'Puedo consultar la hora, decirte la fecha, abrir aplicaciones, ' +
-      'guardar recordatorios, escribir notas y ayudarte a organizar tu día.'
+      'Puedo consultar la hora, guardar recordatorios, ' +
+      'crear notas, abrir aplicaciones y realizar búsquedas.'
     );
   }
 
   else {
     say(
-      'No tengo todavía una respuesta para esa orden. ' +
-      'Puedes pedirme que abra una aplicación, consulte la hora ' +
-      'o guarde un recordatorio.'
+      'No tengo una respuesta para esa orden todavía. ' +
+      'Puedo abrir aplicaciones, consultar la hora, ' +
+      'guardar recordatorios y buscar en Google.'
     );
   }
 }
 
-// ESCRIBIR Y ENVIAR
-$('send').onclick = () => {
-  handle($('command').value);
-};
+// RECONOCIMIENTO CONTINUO
+function startListening() {
+  if (!recognition || !wakeActive || speaking || restarting) return;
 
-$('command').addEventListener('keydown', e => {
-  if (e.key === 'Enter') {
-    handle($('command').value);
+  try {
+    recognition.start();
+  } catch(e) {
+    // Ya estaba escuchando.
   }
-});
-
-// ACCESOS RÁPIDOS
-document.querySelectorAll('[data-cmd]').forEach(button => {
-  button.onclick = () => handle(button.dataset.cmd);
-});
-
-// RECONOCIMIENTO DE VOZ
-const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
-
-const wakeButton = $('wakeButton');
-const mic = $('mic');
-
-function setStatus(message) {
-  $('micHint').textContent = message;
 }
 
 if (SpeechRecognition) {
-
   recognition = new SpeechRecognition();
 
   recognition.lang = 'es-CO';
@@ -329,33 +314,11 @@ if (SpeechRecognition) {
 
   recognition.onstart = () => {
     restarting = false;
-    mic.classList.add('listening');
-
-    setStatus(
-      'JARVIS activo. Di Hey JARVIS seguido de tu orden.'
-    );
-  };
-
-  recognition.onend = () => {
-    mic.classList.remove('listening');
-
-    if (wakeActive) {
-      restarting = true;
-
-      setTimeout(() => {
-        if (wakeActive) {
-          try {
-            recognition.start();
-          } catch (e) {
-            restarting = false;
-          }
-        }
-      }, 1000);
-    }
+    $('mic').classList.add('listening');
+    setStatus('JARVIS está escuchando. Di Hey JARVIS.');
   };
 
   recognition.onresult = event => {
-
     for (
       let i = event.resultIndex;
       i < event.results.length;
@@ -366,26 +329,22 @@ if (SpeechRecognition) {
       const heard =
         event.results[i][0].transcript.trim();
 
-      const normalized = heard
-        .toLowerCase()
-        .replace(/[.,!?¿¡]/g, ' ');
+      if (speaking) continue;
 
-      // ESPERANDO UNA ORDEN
       if (waitingForCommand) {
         waitingForCommand = false;
         handle(heard);
-        setStatus('Di Hey JARVIS para dar otra orden.');
         continue;
       }
 
-      // PALABRA DE ACTIVACIÓN
-      const match = normalized.match(
-        /\bhey\s+jarvis\b|\bey\s+jarvis\b|\bjarvis\b/
+      const match = heard.match(
+        /\b(?:hey|ey)\s+jarvis\b|\bjarvis\b/i
       );
 
       if (match) {
-        const rest = normalized
+        const rest = heard
           .slice(match.index + match[0].length)
+          .replace(/^[,.\s]+/,'')
           .trim();
 
         if (rest) {
@@ -393,66 +352,77 @@ if (SpeechRecognition) {
         } else {
           waitingForCommand = true;
           say('A tus órdenes. Te escucho.');
-          setStatus('JARVIS está esperando tu orden.');
+          setStatus('JARVIS espera tu orden.');
         }
       }
     }
   };
 
   recognition.onerror = event => {
-
     if (
       event.error === 'not-allowed' ||
       event.error === 'service-not-allowed'
     ) {
       wakeActive = false;
-      wakeButton.textContent = 'Activar Hey JARVIS';
-
-      setStatus(
-        'Permite el acceso al micrófono en Chrome.'
-      );
+      $('wakeButton').textContent = 'ACTIVAR HEY JARVIS';
+      setStatus('Permite el acceso al micrófono en Chrome.');
+    } else if (event.error === 'network') {
+      setStatus('Error de conexión. Comprueba Internet.');
+    } else if (
+      event.error !== 'no-speech' &&
+      event.error !== 'aborted'
+    ) {
+      setStatus('La escucha se interrumpió.');
     }
   };
 
-  // ACTIVAR Y DESACTIVAR HEY JARVIS
-  wakeButton.onclick = () => {
+  recognition.onend = () => {
+    $('mic').classList.remove('listening');
 
+    if (wakeActive && !speaking) {
+      restarting = true;
+
+      setTimeout(() => {
+        restarting = false;
+        startListening();
+      },700);
+    }
+  };
+
+  // BOTÓN HEY JARVIS
+  $('wakeButton').onclick = () => {
     if (wakeActive) {
       wakeActive = false;
       waitingForCommand = false;
 
-      recognition.stop();
-
-      wakeButton.textContent = 'Activar Hey JARVIS';
-      setStatus('Modo manos libres desactivado.');
-
-    } else {
-
-      wakeActive = true;
-
-      wakeButton.textContent = 'Desactivar Hey JARVIS';
-      setStatus('Iniciando reconocimiento de voz...');
-
       try {
-        recognition.start();
-      } catch (e) {
-        wakeActive = false;
-        wakeButton.textContent = 'Activar Hey JARVIS';
-        setStatus('Vuelve a tocar Activar Hey JARVIS.');
-      }
+        recognition.stop();
+      } catch(e) {}
+
+      $('wakeButton').textContent = 'ACTIVAR HEY JARVIS';
+      setStatus('Activación por voz apagada.');
+      return;
+    }
+
+    wakeActive = true;
+    $('wakeButton').textContent = 'DESACTIVAR HEY JARVIS';
+    setStatus('Solicitando permiso del micrófono...');
+
+    try {
+      recognition.start();
+    } catch(e) {
+      setStatus('Vuelve a tocar activar Hey JARVIS.');
     }
   };
 
   // MICRÓFONO MANUAL
-  mic.onclick = () => {
-
+  $('mic').onclick = () => {
     if (wakeActive) {
-      setStatus('Hey JARVIS ya está escuchando.');
+      setStatus('Di Hey JARVIS para dar una orden.');
       return;
     }
 
     const once = new SpeechRecognition();
-
     once.lang = 'es-CO';
     once.interimResults = false;
 
@@ -468,38 +438,56 @@ if (SpeechRecognition) {
   };
 
 } else {
-
-  wakeButton.disabled = true;
-  mic.disabled = true;
+  $('wakeButton').disabled = true;
+  $('mic').disabled = true;
 
   setStatus(
-    'Tu navegador no admite reconocimiento de voz. Actualiza Chrome.'
+    'Tu navegador no admite reconocimiento de voz.'
   );
 }
 
-// AÑADIR RECORDATORIO MANUAL
+// ENVÍO DE TEXTO
+$('send').onclick = () => {
+  handle($('command').value);
+};
+
+$('command').addEventListener('keydown',event => {
+  if (event.key === 'Enter') {
+    handle($('command').value);
+  }
+});
+
+// ACCESOS RÁPIDOS
+document.querySelectorAll('[data-cmd]').forEach(button => {
+  button.onclick = () => handle(button.dataset.cmd);
+});
+
+// RECORDATORIOS MANUALES
 $('addReminder').onclick = () => {
   addReminder($('reminder').value);
   $('reminder').value = '';
 };
 
-$('reminder').addEventListener('keydown', e => {
-  if (e.key === 'Enter') {
+$('reminder').addEventListener('keydown',event => {
+  if (event.key === 'Enter') {
     $('addReminder').click();
   }
 });
 
-// NOTAS AUTOMÁTICAS
+// NOTAS
 $('notes').value =
   localStorage.getItem('jarvis_notes') || '';
 
-$('notes').addEventListener('input', () => {
-  localStorage.setItem('jarvis_notes', $('notes').value);
+$('notes').addEventListener('input',() => {
+  localStorage.setItem('jarvis_notes',$('notes').value);
   $('saved').textContent = 'Guardado.';
 });
 
-// SERVICE WORKER
+// INICIO
+renderReminders();
+
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
-    .catch(() => {});
-}
+    .catch(error => console.log('SW:',error));
+      }
+    
